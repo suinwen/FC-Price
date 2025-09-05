@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>海运头程每公斤单价计算器</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#111827;
+      --muted:#6b7280;
+      --text:#e5e7eb;
+      --brand:#22c55e;
+      --accent:#38bdf8;
+      --danger:#ef4444;
+      --border:#1f2937;
+      --input:#0b1220;
+      --chip:#0a1222;
+      --pill:#0b1324;
+      --pill-text:#f0fdf4;
+      --btn-ghost:#1e293b;
+      --btn-ghost-text:#cbd5e1;
+    }
+    /* 亮色主题变量 */
+    html[data-theme="light"]{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --text:#0b1220;
+      --brand:#16a34a;
+      --accent:#0ea5e9;
+      --danger:#dc2626;
+      --border:#e5e7eb;
+      --input:#ffffff;
+      --chip:#edf2ff;
+      --pill:#f8fafc;
+      --pill-text:#064e3b;
+      --btn-ghost:#eef2f7;
+      --btn-ghost-text:#0b1220;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+      background:linear-gradient(180deg,var(--bg) 0%, var(--bg) 100%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .wrap{
+      max-width:860px;
+      margin:0 auto;
+      padding:16px clamp(14px,4vw,22px) 110px;
+    }
+    header{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px;
+    }
+    .title{font-size:20px;font-weight:700;letter-spacing:.2px}
+    .sub{font-size:12px;color:var(--muted)}
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+      box-shadow:0 8px 30px rgba(0,0,0,.08);
+    }
+    .grid{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+    @media (max-width:720px){.grid{grid-template-columns:1fr}}
+    label{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#94a3b8;margin-bottom:6px}
+    html[data-theme="light"] label{color:#64748b}
+    .help{color:var(--muted);font-size:12px;margin-top:4px}
+    .row{display:flex;gap:10px;align-items:center}
+    .input{
+      width:100%;background:var(--input);color:var(--text);
+      border:1px solid var(--border);border-radius:10px;padding:12px;font-size:16px;outline:none;transition:border .15s;
+    }
+    .input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+    html[data-theme="light"] .input:focus{box-shadow:0 0 0 3px rgba(14,165,233,.15)}
+    .unit{
+      min-width:66px;text-align:center;background:var(--chip);border:1px solid var(--border);color:#9ca3af;
+      padding:10px;border-radius:10px;font-size:13px;
+    }
+    html[data-theme="light"] .unit{color:#334155}
+    .switch{display:flex;align-items:center;gap:10px}
+    .switch input{width:38px;height:22px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      border:none;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;
+      color:#08220f;background:var(--brand);cursor:pointer;transition:transform .06s ease,opacity .2s;
+    }
+    .btn:active{transform:scale(.98)}
+    .btn.alt{background:#192535;color:#cdeafe;border:1px solid #233244}
+    html[data-theme="light"] .btn.alt{background:#eef6ff;color:#0b1220;border:1px solid #cce1ff}
+    .btn.copy{background:var(--btn-ghost);color:var(--btn-ghost-text);border:1px solid var(--border)}
+    .stack{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+    .result{display:grid;gap:10px;margin-top:12px;grid-template-columns:1fr 1fr 1fr}
+    @media (max-width:720px){.result{grid-template-columns:1fr 1fr}}
+    .pill{background:var(--pill);border:1px solid var(--border);border-radius:12px;padding:12px}
+    .pill .k{font-size:12px;color:#9ca3af}
+    html[data-theme="light"] .pill .k{color:#64748b}
+    .pill .v{font-size:18px;font-weight:700;margin-top:6px;color:var(--pill-text)}
+    .pill.warn .v{color:#ef4444}
+    .footer{
+      position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(10,16,30,.55),rgba(9,13,24,.9));
+      border-top:1px solid var(--border);padding:10px 14px env(safe-area-inset-bottom);
+      backdrop-filter: blur(6px);
+    }
+    html[data-theme="light"] .footer{background:#ffffffcc;backdrop-filter:saturate(150%) blur(6px)}
+    .footer .bar{max-width:860px;margin:0 auto;display:grid;gap:10px;align-items:center;grid-template-columns: 1fr auto auto}
+    @media (max-width:720px){.footer .bar{grid-template-columns:1fr;align-items:stretch}}
+    .big{font-size:24px;font-weight:800;letter-spacing:.3px;color:#bbf7d0}
+	html[data-theme="light"] .big {
+  color: #000000; /* 黑色 */
+}
+    .tag{display:inline-flex;align-items:center;gap:6px;background:#122034;border:1px solid #22324a;color:#cdeafe;border-radius:999px;padding:6px 10px;font-size:12px}
+    html[data-theme="light"] .tag{background:#eef6ff;border-color:#dbeafe;color:#1e293b}
+    .hr{height:1px;background:var(--border);margin:12px 0}
+    /* 主题切换按钮 */
+    .theme-toggle{
+      display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);
+      background:var(--card);color:var(--text);border-radius:999px;padding:8px 12px;font-weight:600;cursor:pointer;
+    }
+    .theme-toggle .icon{width:18px;height:18px;display:inline-block;vertical-align:middle}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="title">海运头程每公斤单价计算器</div>
+        <div class="sub">默认：杂费 5000 CNY、税金 1.2 CNY/KG、提拆派 1400 USD、汇率 7.2（均可改）</div>
+      </div>
+      <div class="stack">
+        <button id="theme" class="theme-toggle" title="切换主题" aria-label="切换主题">
+          <span class="icon" id="themeIcon">🌙</span>
+          <span id="themeText">夜间</span>
+        </button>
+        <button id="reset" class="btn alt" title="恢复默认并清空重量">恢复默认</button>
+        <button id="share" class="btn copy" title="复制分享链接">分享链接</button>
+      </div>
+    </header>
+
+    <div class="card" id="inputs">
+      <div class="grid">
+        <div>
+          <label>
+            <span>头程海运费</span>
+            <span class="tag">USD</span>
+          </label>
+          <div class="row">
+            <input id="oceanUsd" class="input" type="number" inputmode="decimal" placeholder="例如 3000" />
+            <div class="unit">USD</div>
+          </div>
+        </div>
+        <div>
+          <label>
+            <span>提拆派成本</span>
+            <span class="tag">默认 1400 USD</span>
+          </label>
+          <div class="row">
+            <input id="handlingUsd" class="input" type="number" inputmode="decimal" value="1400" />
+            <div class="unit">USD</div>
+          </div>
+        </div>
+
+        <div>
+          <label>
+            <span>杂费</span>
+            <span class="tag">默认 5000 CNY</span>
+          </label>
+          <div class="row">
+            <input id="miscCny" class="input" type="number" inputmode="decimal" value="5000" />
+            <div class="unit">CNY</div>
+          </div>
+        </div>
+        <div>
+          <label>
+            <span>税金成本</span>
+            <span class="tag">默认 1.2 CNY/KG</span>
+          </label>
+          <div class="row">
+            <input id="taxCnyPerKg" class="input" type="number" inputmode="decimal" value="1.2" />
+            <div class="unit">CNY/kg</div>
+          </div>
+        </div>
+
+        <div>
+          <label>
+            <span>汇率</span>
+            <span class="tag">CNY / USD</span>
+          </label>
+          <div class="row">
+            <input id="fx" class="input" type="number" inputmode="decimal" value="7.2" step="0.0001" />
+            <div class="unit">CNY/USD</div>
+          </div>
+        </div>
+        <div class="switch">
+          <input id="autoW" type="checkbox" checked />
+          <label for="autoW" style="margin:0">自动计算计费重（取毛重与体积重较大者，体积重=体积×167）</label>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="grid" id="weightAuto">
+        <div>
+          <label>
+            <span>毛重</span>
+            <span class="tag">KG</span>
+          </label>
+          <div class="row">
+            <input id="grossKg" class="input" type="number" inputmode="decimal" placeholder="例如 2000" />
+            <div class="unit">kg</div>
+          </div>
+        </div>
+        <div>
+          <label>
+            <span>体积</span>
+            <span class="tag">CBM</span>
+          </label>
+          <div class="row">
+            <input id="cbm" class="input" type="number" inputmode="decimal" placeholder="例如 10" />
+            <div class="unit">m³</div>
+          </div>
+          <div class="help">体积重固定换算：体积重 = 体积 × 167（kg）</div>
+        </div>
+      </div>
+
+      <div class="grid" id="weightManual" style="display:none">
+        <div>
+          <label>
+            <span>计费重</span>
+            <span class="tag">KG</span>
+          </label>
+          <div class="row">
+            <input id="chargeableKg" class="input" type="number" inputmode="decimal" placeholder="直接输入计费重" />
+            <div class="unit">kg</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result" id="breakdown">
+      <div class="pill">
+        <div class="k">海运费（折合 CNY）</div>
+        <div class="v" id="oceanCny">—</div>
+      </div>
+      <div class="pill">
+        <div class="k">提拆派成本（折合 CNY）</div>
+        <div class="v" id="handlingCny">—</div>
+      </div>
+      <div class="pill">
+        <div class="k">杂费（CNY）</div>
+        <div class="v" id="miscCnyOut">—</div>
+      </div>
+      <div class="pill">
+        <div class="k">税金成本（CNY）</div>
+        <div class="v" id="taxCny">—</div>
+      </div>
+      <div class="pill">
+        <div class="k">计费重（KG）</div>
+        <div class="v" id="wOut">—</div>
+      </div>
+      <div class="pill warn">
+        <div class="k">总成本（CNY）</div>
+        <div class="v" id="totalCny">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="bar">
+      <div>
+        <div class="k" style="color:#9ca3af;font-size:12px">头程单价（CNY/kg）</div>
+        <div class="big" id="ppu">—</div>
+      </div>
+      <button id="copy" class="btn copy">复制结果</button>
+      <button id="calc" class="btn">计算</button>
+    </div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    // 主题：light | dark | auto（默认）
+    function applyTheme(mode){
+      const html = document.documentElement;
+      if(mode === 'auto'){
+        html.setAttribute('data-theme','auto');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        html.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+      }else{
+        html.setAttribute('data-theme', mode);
+      }
+      const current = html.getAttribute('data-theme');
+      const icon = current === 'dark' ? '🌙' : '☀️';
+      const text = current === 'dark' ? '夜间' : '白天';
+      $('themeIcon').textContent = icon;
+      $('themeText').textContent = text;
+    }
+    function initTheme(){
+      const saved = localStorage.getItem('seaPpuTheme') || 'auto';
+      applyTheme(saved);
+      // 跟随系统变化（仅当保存的是auto）
+      if(saved === 'auto'){
+        try{
+          window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme('auto'));
+        }catch(e){}
+      }
+      $('theme').addEventListener('click', ()=>{
+        const cur = document.documentElement.getAttribute('data-theme');
+        // 轮换：dark -> light -> dark（简化，若需要可加 auto）
+        const next = cur === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('seaPpuTheme', next);
+        applyTheme(next);
+      });
+    }
+
+    const fields = [
+      "oceanUsd","handlingUsd","miscCny","taxCnyPerKg","fx",
+      "grossKg","cbm","chargeableKg","autoW"
+    ];
+
+    function toNum(v){ const n = Number(v); return Number.isFinite(n) ? n : 0; }
+    function fmt(n, d=2){
+      if(!Number.isFinite(n)) return "—";
+      return n.toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d});
+    }
+    function readState(){
+      return {
+        oceanUsd: toNum($("oceanUsd").value),
+        handlingUsd: toNum($("handlingUsd").value || 1400),
+        miscCny: toNum($("miscCny").value || 5000),
+        taxCnyPerKg: toNum($("taxCnyPerKg").value || 1.2),
+        fx: toNum($("fx").value || 7.2),
+        autoW: $("autoW").checked,
+        grossKg: toNum($("grossKg").value),
+        cbm: toNum($("cbm").value),
+        chargeableKg: toNum($("chargeableKg").value),
+      };
+    }
+    function calc(){
+      const s = readState();
+      const VOL_FACTOR = 167; // 体积重 = 体积 × 167（kg）
+
+      let w = 0;
+      if(s.autoW){
+        const volW = s.cbm * VOL_FACTOR;
+        w = Math.max(s.grossKg || 0, volW || 0);
+      }else{
+        w = s.chargeableKg || 0;
+      }
+
+      const oceanCny = s.oceanUsd * s.fx;
+      const handlingCny = s.handlingUsd * s.fx;
+      const taxCny = s.taxCnyPerKg * w;
+      const totalCny = oceanCny + handlingCny + s.miscCny + taxCny;
+      const ppu = w > 0 ? totalCny / w : NaN;
+
+      $("oceanCny").textContent = fmt(oceanCny);
+      $("handlingCny").textContent = fmt(handlingCny);
+      $("miscCnyOut").textContent = fmt(s.miscCny);
+      $("taxCny").textContent = fmt(taxCny);
+      $("wOut").textContent = w ? fmt(w, 2) : "—";
+      $("totalCny").textContent = fmt(totalCny);
+      $("ppu").textContent = Number.isFinite(ppu) ? fmt(ppu, 4) : "—";
+
+      return { w, oceanCny, handlingCny, taxCny, totalCny, ppu };
+    }
+
+    function toggleWeightMode(){
+      const auto = $("autoW").checked;
+      $("weightAuto").style.display = auto ? "" : "none";
+      $("weightManual").style.display = auto ? "none" : "";
+    }
+
+    function save(){
+      const s = readState();
+      try{ localStorage.setItem("seaPpuState", JSON.stringify(s)); }catch(e){}
+      const p = new URLSearchParams();
+      p.set("o", s.oceanUsd);
+      p.set("h", s.handlingUsd);
+      p.set("m", s.miscCny);
+      p.set("t", s.taxCnyPerKg);
+      p.set("fx", s.fx);
+      p.set("auto", s.autoW ? 1 : 0);
+      if(s.autoW){
+        p.set("g", s.grossKg);
+        p.set("v", s.cbm);
+      }else{
+        p.set("cw", s.chargeableKg);
+      }
+      const url = location.pathname + "?" + p.toString();
+      history.replaceState(null, "", url);
+    }
+
+    function restore(){
+      const qs = new URLSearchParams(location.search);
+      const hasUrl = qs.has("o") || qs.has("cw") || qs.has("g") || qs.has("v");
+      const saved = !hasUrl ? JSON.parse(localStorage.getItem("seaPpuState") || "{}") : {};
+      const data = {
+        oceanUsd: +(qs.get("o") ?? saved.oceanUsd ?? 0),
+        handlingUsd: +(qs.get("h") ?? saved.handlingUsd ?? 1400),
+        miscCny: +(qs.get("m") ?? saved.miscCny ?? 5000),
+        taxCnyPerKg: +(qs.get("t") ?? saved.taxCnyPerKg ?? 1.2),
+        fx: +(qs.get("fx") ?? saved.fx ?? 7.2),
+        autoW: (qs.get("auto") ?? saved.autoW ?? 1) == 1 || (qs.get("auto") ?? saved.autoW ?? true) === true,
+        grossKg: +(qs.get("g") ?? saved.grossKg ?? 0),
+        cbm: +(qs.get("v") ?? saved.cbm ?? 0),
+        chargeableKg: +(qs.get("cw") ?? saved.chargeableKg ?? 0),
+      };
+      $("oceanUsd").value = data.oceanUsd || "";
+      $("handlingUsd").value = data.handlingUsd;
+      $("miscCny").value = data.miscCny;
+      $("taxCnyPerKg").value = data.taxCnyPerKg;
+      $("fx").value = data.fx;
+      $("autoW").checked = !!data.autoW;
+      $("grossKg").value = data.grossKg || "";
+      $("cbm").value = data.cbm || "";
+      $("chargeableKg").value = data.chargeableKg || "";
+      toggleWeightMode();
+    }
+
+    function copyText(text){
+      if(navigator.clipboard && window.isSecureContext){
+        return navigator.clipboard.writeText(text);
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.left = "-9999px";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try{ document.execCommand("copy"); }finally{ document.body.removeChild(ta); }
+      return Promise.resolve();
+    }
+
+    function buildSummary(){
+      const s = readState();
+      const r = calc();
+      const lines = [];
+      lines.push(`头程单价: ${Number.isFinite(r.ppu)? r.ppu.toFixed(4): "--"} CNY/kg`);
+      lines.push(`计费重: ${r.w? r.w.toFixed(2): "--"} kg`);
+      lines.push(`海运费(USD): ${s.oceanUsd || 0}`);
+      lines.push(`提拆派(USD): ${s.handlingUsd || 0}`);
+      lines.push(`杂费(CNY): ${s.miscCny || 0}`);
+      lines.push(`税金(CNY/kg): ${s.taxCnyPerKg || 0}`);
+      lines.push(`汇率(CNY/USD): ${s.fx || 0}`);
+      if(s.autoW){
+        lines.push(`毛重(kg): ${s.grossKg || 0}`);
+        lines.push(`体积(m³): ${s.cbm || 0}`);
+        lines.push(`体积重系数(kg/m³): 167`);
+      }else{
+        lines.push(`手动计费重(kg): ${s.chargeableKg || 0}`);
+      }
+      lines.push(`总成本(CNY): ${Number.isFinite(r.totalCny) ? r.totalCny.toFixed(2) : "--"}`);
+      return lines.join("\n");
+    }
+
+    function bind(){
+      [
+        "oceanUsd","handlingUsd","miscCny","taxCnyPerKg","fx",
+        "grossKg","cbm","chargeableKg"
+      ].forEach(id=>{
+        $(id).addEventListener("input", ()=>{ calc(); save(); });
+      });
+      $("autoW").addEventListener("change", ()=>{ toggleWeightMode(); calc(); save(); });
+
+      $("calc").addEventListener("click", ()=>{ calc(); save(); });
+      $("copy").addEventListener("click", async ()=>{
+        const text = buildSummary();
+        await copyText(text);
+        const btn = $("copy"); const old = btn.textContent;
+        btn.textContent = "已复制";
+        setTimeout(()=>btn.textContent=old, 1200);
+      });
+      $("share").addEventListener("click", async ()=>{
+        save();
+        await copyText(location.href);
+        const btn = $("share"); const old = btn.textContent;
+        btn.textContent = "已复制链接";
+        setTimeout(()=>btn.textContent=old, 1200);
+      });
+      $("reset").addEventListener("click", ()=>{
+        $("handlingUsd").value = 1400;
+        $("miscCny").value = 5000;
+        $("taxCnyPerKg").value = 1.2;
+        $("fx").value = 7.2;
+        $("autoW").checked = true;
+        $("oceanUsd").value = "";
+        $("grossKg").value = "";
+        $("cbm").value = "";
+        $("chargeableKg").value = "";
+        toggleWeightMode();
+        calc(); save();
+      });
+    }
+
+    // init
+    initTheme();
+    restore();
+    bind();
+    calc();
+  </script>
+</body>
+</html>
